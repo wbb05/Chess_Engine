@@ -29,20 +29,20 @@ class MainWindow:
     def init_canvas(self, mainframe):
         # Chess table
         # Canvas
-        # TODO: Add to parameters?
         self.canvas = Canvas(mainframe, width=CANVAS_WIDTH, height=CANVAS_HEIGHT, bg="white")
         self.canvas.grid(column= 0, row = 0, columnspan= BOARD_COLS, sticky = (N, W, E, S))
         self.canvas_text = {}
 
     # Draws checkerboard and pieces
     # Pieces: 2D array of UTF values
-    def draw_board(self, pieces):
+    # pieceFill: Possible fill color for pieces (i.e. selected piece)
+    def draw_board(self, pieces, pieceFill = None):
         color_square = False
         offset = CANVAS_WIDTH / BOARD_COLS / 2 # Should be same for rows and cols
         x = offset
         y = offset
         for row_i,row in enumerate(pieces):
-            for piece in row:
+            for col, piece in enumerate(row):
                 # Color square
                 if not color_square: self.canvas.create_rectangle(x - offset, y - offset, x + offset, y + offset, fill= "green")
                 color_square = not color_square
@@ -50,6 +50,8 @@ class MainWindow:
                 # Place chess piece
                 # Also store text id and type of piece
                 text_id = self.canvas.create_text(x, y, text= piece, font= ("Arial", 30))
+                if pieceFill != None and (row_i, col) in pieceFill:
+                    self.canvas.itemconfigure(text_id, fill=pieceFill[(row_i,col)]) 
 
                 if row_i < 2: player = Player.BLACK
                 elif row_i > 5: player = Player.WHITE

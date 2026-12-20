@@ -39,48 +39,56 @@ class Controller():
         text_x = floor(event.x / offset) * (offset) + offset/2
         text_y = floor(event.y / offset) * (offset) + offset/2
 
-        # Call FSM to determine next move
-        self.player_move(text_x, text_y)
+        # TODO: Find piece row, col
+        row = floor(event.y / offset)
+        col = floor(event.x / offset)
 
+        # Call FSM to determine next move
+        self.player_move(row, col)
 
 
     # Determines what to do when a piece is selected
-    def player_move(self, x, y):
+    # row, col: Piece row, col
+    def player_move(self, row, col):
         # Find text at location
-        text_id, player = self.canvas_text[(x, y)]
+        #text_id, player = self.canvas_text[(x, y)]
 
         # If piece chosen, move to selected position if empty
-        if self.is_piece_selected and (x,y) != self.piece_selected_pos:
+        if self.is_piece_selected and (row,col) != self.piece_selected_pos:
 
-            # Find old piece info
-            old_text_id, old_player = self.canvas_text[self.piece_selected_pos]
-            piece = self.canvas.itemcget(old_text_id, 'text')
+            # Move piece
+            # TODO: Make function move_piece(start_row, start_col, end_row, end_col)
+            start_row, start_col = self.piece_selected_pos
+            self.model.move_piece(start_row, start_col, row, col)
 
-            # Remove from old pos
-            self.canvas.itemconfigure(old_text_id, text= "", fill= "black")
-            self.canvas_text[self.piece_selected_pos] = (old_text_id, Player.NONE)
-
-            # Add to new pos
-            self.canvas.itemconfigure(text_id, text= piece, fill= "black")
-            self.canvas_text[(x,y)] = (text_id, old_player)
+            # Display new board
+            pieces = self.model.getStateAsText()
+            self.view.clear_board()
+            self.view.draw_board(pieces)
 
             # Reset for next move
             self.is_piece_selected = False
 
         # If piece chosen but selected to same position, don't move and deselect
-        elif self.is_piece_selected and (x,y) == self.piece_selected_pos:
+        elif self.is_piece_selected and (row,col) == self.piece_selected_pos:
             self.is_piece_selected = False
-            self.canvas.itemconfigure(text_id, fill="black")
+
+            # Redraw board
+            pieces = self.model.getStateAsText()
+            self.view.clear_board()
+            self.view.draw_board(pieces)
 
         # Else if not actively moving, choose selected piece
-        elif not self.is_piece_selected and player != Player.NONE:
-            self.piece_selected_pos = (x,y)
+        elif not self.is_piece_selected: # and player != Player.NONE:
+            self.piece_selected_pos = (row, col)
             self.is_piece_selected = True
 
             # Visually select piece
-            self.canvas.itemconfigure(text_id, fill="lightblue")
+            pieceFill = {(row,col): "lightblue"}
+            pieces = self.model.getStateAsText()
+            self.view.clear_board()
+            self.view.draw_board(pieces, pieceFill)
         
-
         # Else, invalid move, no action taken
             
 
