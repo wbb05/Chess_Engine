@@ -47,49 +47,12 @@ class MainWindow:
         self.board_cols = 8
         self.canvas = Canvas(mainframe, width=self.canvas_width, height=self.canvas_height, bg="white")
         self.canvas.grid(column= 0, row = 0, columnspan= 8, sticky = (N, W, E, S))
-
-        # Add chess pieces and color squares
-        chess_pieces = [
-            ("\u265C", "\u265E", "\u265D", "\u265B", "\u265A", "\u265D", "\u265E", "\u265C"),
-            ("\u265F", "\u265F", "\u265F", "\u265F", "\u265F", "\u265F", "\u265F", "\u265F"),
-            ("", "", "", "", "", "", "", ""),
-            ("", "", "", "", "", "", "", ""),
-            ("", "", "", "", "", "", "", ""),
-            ("", "", "", "", "", "", "", ""),
-            ("\u2659", "\u2659", "\u2659", "\u2659", "\u2659", "\u2659", "\u2659", "\u2659"),
-            ("\u2656", "\u2658", "\u2657", "\u2655", "\u2654", "\u2657", "\u2658", "\u2656")
-        ]
-
-        # Dict mapping location to text at that location
         self.canvas_text = {}
-        color_square = False
-        offset = self.canvas_width / self.board_cols / 2 # Should be same for rows and cols
-        x = offset
-        y = offset
-        for row_i,row in enumerate(chess_pieces):
-            for piece in row:
-                # Color square
-                if not color_square: self.canvas.create_rectangle(x - offset, y - offset, x + offset, y + offset, fill= "green")
-                color_square = not color_square
-
-                # Place chess piece
-                # Also store text id and type of piece
-                text_id = self.canvas.create_text(x, y, text= piece, font= ("Arial", 30))
-
-                if row_i < 2: player = Player.BLACK
-                elif row_i > 5: player = Player.WHITE
-                else: player = Player.NONE
-                self.canvas_text[(x,y)] = (text_id, player)
-
-                x += self.canvas_width / self.board_cols
-                
-            y += self.canvas_height / self.board_rows
-            x = offset
-            color_square = not color_square
 
     # Draws checkerboard and pieces
     # Pieces: 2D array of UTF values
     def draw_board(self, pieces):
+        print(pieces)
         color_square = False
         offset = self.canvas_width / self.board_cols / 2 # Should be same for rows and cols
         x = offset

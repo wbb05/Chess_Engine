@@ -23,9 +23,13 @@ Start MCTS, prob need to do RL
 """
 from tkinter import Tk
 from GUI import MainWindow
+from GUI import Controller
+from Game import Game
 
 if __name__ == "__main__":
     # Start GUI
     root = Tk()
-    MainWindow(root)
+    view = MainWindow(root)
+    model = Game()
+    controller = Controller(model, view)
     root.mainloop()

@@ -27,26 +27,48 @@ class GameState:
         self.white_queen = 0x0000000000000008
         self.black_queen = 0x0800000000000000
 
-        self.white_king = 0x000000000000010
-        self.black_king = 0x100000000000000
+        self.white_king = 0x0000000000000010
+        self.black_king = 0x1000000000000000
 
         self.current_player = Player.WHITE
 
     # Converts state to text
-    def asText(self):
-        pieceArray = [["" for _ in range(7)] for _ in range(7)]
+    def asText(self) -> list[list[str]]:
+        pieceArray = [["" for _ in range(8)] for _ in range(8)]
         mask = 0x8000000000000000
-        for i in range(7):
-            for j in range(7):
+        for i in range(8):
+            for j in range(8):
                 # Case statement to convert piece into text
                 if mask & self.white_pawns:
                     pieceArray[i][j] = "\u2659"
-                elif mask & self.balck_pawns:
+                elif mask & self.black_pawns:
                     pieceArray[i][j] = "\u265F"
-                elif mask & self.
+                elif mask & self.white_rooks:
+                    pieceArray[i][j] = "\u2656"
+                elif mask & self.black_rooks:
+                    pieceArray[i][j] = "\u265C"
+                elif mask & self.white_knights:
+                    pieceArray[i][j] = "\u2658"
+                elif mask & self.black_knights:
+                    pieceArray[i][j] = "\u265E"
+                elif mask & self.white_bishops:
+                    pieceArray[i][j] = "\u2657"
+                elif mask & self.black_bishops:
+                    pieceArray[i][j] = "\u265D"
+                elif mask & self.white_queen:
+                    pieceArray[i][j] = "\u2655"
+                elif mask & self.black_queen:
+                    pieceArray[i][j] = "\u265B"
+                elif mask & self.white_king:
+                    pieceArray[i][j] = "\u2654"
+                elif mask & self.black_king:
+                    pieceArray[i][j] = "\u265A"
+                
 
 
                 mask = mask >> 1
+
+        return pieceArray
 
 
 

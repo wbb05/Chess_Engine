@@ -1,10 +1,11 @@
 # Rules for game of chess
 # Inherits from MDP
-from mdp import MDP
-from state import GameState
+
+from Game.mdp import MDP
+from Game.state import GameState
 import json
 
-class Game(MDP):
+class Game():
     def __init__(self):
         self.state = GameState()
 
@@ -24,8 +25,7 @@ class Game(MDP):
 
     # Returns board as text
     def getStateAsText(self):
-        pass
-
+        return self.state.asText()
 
     # Rules for moving
     # Non-sliding pieces: Lookup tables
