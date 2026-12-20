@@ -63,8 +63,6 @@ class GameState:
                     pieceArray[i][j] = "\u2654"
                 elif mask & self.black_king:
                     pieceArray[i][j] = "\u265A"
-                
-
 
                 mask = mask >> 1
 

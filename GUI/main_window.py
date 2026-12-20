@@ -4,13 +4,7 @@ from tkinter import *
 from tkinter import ttk
 from math import floor
 from enum import Enum
-
-# Player enum
-# TODO: For now, GUI doesn't handle turns
-class Player(Enum):
-    NONE = 0
-    WHITE = 1
-    BLACK = 2
+from  parameters import *
     
 
 class MainWindow:
@@ -31,30 +25,20 @@ class MainWindow:
         # Create chessboard
         self.init_canvas(mainframe)
 
-        self.init_player_fsm()
-
-        # Bind button click on canvas to selected in region
-        self.canvas.bind("<ButtonPress-1>", self.cell_selected)
-
     # Creates chessboard
     def init_canvas(self, mainframe):
         # Chess table
         # Canvas
         # TODO: Add to parameters?
-        self.canvas_width = 500
-        self.canvas_height = 500
-        self.board_rows = 8
-        self.board_cols = 8
-        self.canvas = Canvas(mainframe, width=self.canvas_width, height=self.canvas_height, bg="white")
-        self.canvas.grid(column= 0, row = 0, columnspan= 8, sticky = (N, W, E, S))
+        self.canvas = Canvas(mainframe, width=CANVAS_WIDTH, height=CANVAS_HEIGHT, bg="white")
+        self.canvas.grid(column= 0, row = 0, columnspan= BOARD_COLS, sticky = (N, W, E, S))
         self.canvas_text = {}
 
     # Draws checkerboard and pieces
     # Pieces: 2D array of UTF values
     def draw_board(self, pieces):
-        print(pieces)
         color_square = False
-        offset = self.canvas_width / self.board_cols / 2 # Should be same for rows and cols
+        offset = CANVAS_WIDTH / BOARD_COLS / 2 # Should be same for rows and cols
         x = offset
         y = offset
         for row_i,row in enumerate(pieces):
@@ -72,9 +56,9 @@ class MainWindow:
                 else: player = Player.NONE
                 self.canvas_text[(x,y)] = (text_id, player)
 
-                x += self.canvas_width / self.board_cols
+                x += CANVAS_WIDTH / BOARD_COLS
                 
-            y += self.canvas_height / self.board_rows
+            y += CANVAS_HEIGHT / BOARD_ROWS
             x = offset
             color_square = not color_square
 
@@ -83,59 +67,10 @@ class MainWindow:
     def clear_board(self):
         self.canvas.delete("all")
 
+    # Returns canvas object
+    def get_canvas(self) -> Canvas:
+        return self.canvas
 
-    # Starts game FSM, where players take turns
-    def init_player_fsm(self):
-        self.is_piece_selected = False # Whether player is actively moving a piece
-        self.piece_selected_pos = (0,0) # Selected piece
-
-    def cell_selected(self, event):
-        # Find text location from event location
-        offset = self.canvas_width / self.board_cols
-        text_x = floor(event.x / offset) * (offset) + offset/2
-        text_y = floor(event.y / offset) * (offset) + offset/2
-
-        # Call FSM to determine action
-        self.player_move(text_x, text_y)
-
-        
-    def player_move(self, x, y):
-        # Find text at location
-        text_id, player = self.canvas_text[(x, y)]
-
-        # If piece chosen, move to selected position if empty
-        if self.is_piece_selected and (x,y) != self.piece_selected_pos:
-
-            # Find old piece info
-            old_text_id, old_player = self.canvas_text[self.piece_selected_pos]
-            piece = self.canvas.itemcget(old_text_id, 'text')
-
-            # Remove from old pos
-            self.canvas.itemconfigure(old_text_id, text= "", fill= "black")
-            self.canvas_text[self.piece_selected_pos] = (old_text_id, Player.NONE)
-
-            # Add to new pos
-            self.canvas.itemconfigure(text_id, text= piece, fill= "black")
-            self.canvas_text[(x,y)] = (text_id, old_player)
-
-            # Reset for next move
-            self.is_piece_selected = False
-
-        # If piece chosen but selected to same position, don't move and deselect
-        elif self.is_piece_selected and (x,y) == self.piece_selected_pos:
-            self.is_piece_selected = False
-            self.canvas.itemconfigure(text_id, fill="black")
-
-        # Else if not actively moving, choose selected piece
-        elif not self.is_piece_selected and player != Player.NONE:
-            self.piece_selected_pos = (x,y)
-            self.is_piece_selected = True
-
-            # Visually select piece
-            self.canvas.itemconfigure(text_id, fill="lightblue")
-        
-
-        # Else, invalid move, no action taken
         
         
 

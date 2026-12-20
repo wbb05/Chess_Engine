@@ -12,3 +12,9 @@ class PieceType(Enum):
     BISHOP = 3
     QUEEN = 4
     KING = 5
+
+
+CANVAS_WIDTH = 500
+CANVAS_HEIGHT = 500
+BOARD_ROWS = 8
+BOARD_COLS = 8
