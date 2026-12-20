@@ -40,6 +40,7 @@ class MainWindow:
     def init_canvas(self, mainframe):
         # Chess table
         # Canvas
+        # TODO: Add to parameters?
         self.canvas_width = 500
         self.canvas_height = 500
         self.board_rows = 8
@@ -85,6 +86,40 @@ class MainWindow:
             y += self.canvas_height / self.board_rows
             x = offset
             color_square = not color_square
+
+    # Draws checkerboard and pieces
+    # Pieces: 2D array of UTF values
+    def draw_board(self, pieces):
+        color_square = False
+        offset = self.canvas_width / self.board_cols / 2 # Should be same for rows and cols
+        x = offset
+        y = offset
+        for row_i,row in enumerate(pieces):
+            for piece in row:
+                # Color square
+                if not color_square: self.canvas.create_rectangle(x - offset, y - offset, x + offset, y + offset, fill= "green")
+                color_square = not color_square
+
+                # Place chess piece
+                # Also store text id and type of piece
+                text_id = self.canvas.create_text(x, y, text= piece, font= ("Arial", 30))
+
+                if row_i < 2: player = Player.BLACK
+                elif row_i > 5: player = Player.WHITE
+                else: player = Player.NONE
+                self.canvas_text[(x,y)] = (text_id, player)
+
+                x += self.canvas_width / self.board_cols
+                
+            y += self.canvas_height / self.board_rows
+            x = offset
+            color_square = not color_square
+
+    # Clears board
+    # TODO: Optimization - Don't erase checkerboard?
+    def clear_board(self):
+        self.canvas.delete("all")
+
 
     # Starts game FSM, where players take turns
     def init_player_fsm(self):

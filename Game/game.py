@@ -22,6 +22,10 @@ class Game(MDP):
         # Calculate moves
         pass
 
+    # Returns board as text
+    def getStateAsText(self):
+        pass
+
 
     # Rules for moving
     # Non-sliding pieces: Lookup tables
