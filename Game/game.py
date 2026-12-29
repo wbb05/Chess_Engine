@@ -46,7 +46,7 @@ class Game():
         # Get bit position and find piece type
         startBitPos = 1 << (BOARD_COLS - start_row) * BOARD_ROWS - start_col - 1
         endBitPos = 1 << (BOARD_COLS - end_row) * BOARD_ROWS - end_col - 1
-        self.state.move_piece(startBitPos, endBitPos) # DEBUG
+        # self.state.move_piece(startBitPos, endBitPos) # DEBUG
 
         # Rest: TODO
         piecePlayer, pieceType = self.state.getPieceType(startBitPos)
@@ -59,8 +59,17 @@ class Game():
         moves = 0 # Bitboard of moves
         match piecePlayer, pieceType:
             case Player.WHITE, PieceType.PAWN:
-                #moves = self.white_pawn_moves(startBitPos, self.state.all_pieces())
-                pass
+                moves = self.white_pawn_moves(startBitPos, self.state.all_pieces()) | self.white_pawn_attacks(startBitPos, self.state.black_pieces())
+            case Player.BLACK, PieceType.PAWN:
+                moves = self.black_pawn_moves(startBitPos, self.state.all_pieces()) | self.black_pawn_attacks(startBitPos, self.state.white_pieces())
+            case Player.WHITE, PieceType.KNIGHT:
+                moves = self.knight_moves(startBitPos) & ~self.state.white_pieces()
+            case Player.BLACK, PieceType.KNIGHT:
+                moves = self.knight_moves(startBitPos) & ~self.state.black_pieces()
+            case Player.WHITE, PieceType.KING:
+                moves = self.king_moves(startBitPos) & ~self.state.white_pieces()
+            case Player.BLACK, PieceType.KING:
+                moves = self.king_moves(startBitPos) & ~self.state.black_pieces()
 
         # Check that end_row, end_col is a valid pos
         # Update bitboards
@@ -75,7 +84,7 @@ class Game():
     # White pawn: Bitboard of pawn position
     # All pieces: Bitboard of all pieces
     def white_pawn_moves(self, white_pawn, all_pieces):
-        moves = self.non_sliding_tables["white_pawns_move"][white_pawn]  & ~all_pieces
+        moves = self.non_sliding_tables["white_pawns_move"][str(white_pawn)]  & ~all_pieces
 
         # Check for double moves where piece is blocking
         if (white_pawn & RANK_2) & (all_pieces & RANK_3):
@@ -83,18 +92,24 @@ class Game():
             moves = moves & ~RANK_4
         return moves
 
-    def white_pawn_attacks(self, state: GameState):
-        return self.non_sliding_tables["white_pawns_attack"][state.white_pawns] & state.black_pieces()
+    def white_pawn_attacks(self, white_pawn, black_pieces):
+        return self.non_sliding_tables["white_pawns_attack"][str(white_pawn)] & black_pieces
 
-    def black_pawn_moves(self, state: GameState):
-        moves = self.non_sliding_tables["black_pawns_move"][state.black_pawns]  & ~state.all_pieces()
+    def black_pawn_moves(self, black_pawn, all_pieces):
+        moves = self.non_sliding_tables["black_pawns_move"][str(black_pawn)]  & ~all_pieces
         
         # Check for double moves where piece is blocking
-        if (state.black_pawns & RANK_7) & (state.all_pieces() & RANK_6):
+        if (black_pawn & RANK_7) & (all_pieces & RANK_6):
             # Clear double move
             moves = moves & ~RANK_5
         return moves
 
-    def black_pawn_attacks(self, state: GameState):
-        return self.non_sliding_tables["black_pawns_attack"][state.black_pawns] & state.white_pieces()
+    def black_pawn_attacks(self, black_pawn, white_pieces):
+        return self.non_sliding_tables["black_pawns_attack"][str(black_pawn)] & white_pieces
+
+    def knight_moves(self, knight):
+        return self.non_sliding_tables["knight_move"][str(knight)]
+
+    def king_moves(self, king):
+        return self.non_sliding_tables["king_move"][str(king)]
     

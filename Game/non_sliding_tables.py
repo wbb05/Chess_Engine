@@ -3,8 +3,6 @@
 
 import json
 
-from state import GameState
-
 FILE_A = 0x8080808080808080
 FILE_H = 0x0101010101010101
 
@@ -33,19 +31,19 @@ for cell_index in range(0, 64):
     # Right now doesn't handle invalid row
     # North one row, two if at starting position
     # TODO: Promotion, en passent?
-    white_pawns_move[cell_index] = start_state << 8 | ((start_state & RANK_2) << 16)
-    white_pawns_attack[cell_index] = ((start_state & ~FILE_A) << 9) | ((start_state & ~FILE_H) << 7)
+    white_pawns_move[start_state] = start_state << 8 | ((start_state & RANK_2) << 16)
+    white_pawns_attack[start_state] = ((start_state & ~FILE_A) << 9) | ((start_state & ~FILE_H) << 7)
 
-    black_pawns_move[cell_index] = start_state >> 8 | ((start_state & RANK_7) >> 16)
-    black_pawns_attack[cell_index] = ((start_state & ~FILE_A ) >> 7) | ((start_state & ~FILE_H) >> 9)
+    black_pawns_move[start_state] = start_state >> 8 | ((start_state & RANK_7) >> 16)
+    black_pawns_attack[start_state] = ((start_state & ~FILE_A ) >> 7) | ((start_state & ~FILE_H) >> 9)
 
     # King movements
-    king_move[cell_index] = (((start_state & ~FILE_A) << 9) | (start_state << 8) | ((start_state & ~FILE_H) << 7)
+    king_move[start_state] = (((start_state & ~FILE_A) << 9) | (start_state << 8) | ((start_state & ~FILE_H) << 7)
                              | ((start_state & ~FILE_A) << 1) | ((start_state & ~FILE_H) >> 1)  
                              | ((start_state & ~FILE_A) >> 7) | (start_state >> 8) | (start_state & ~FILE_H) >> 9)
 
     # Knight movements
-    knight_move[cell_index] = ( ((start_state & ~FILE_A) << 17) | ((start_state & ~FILE_H) << 15) 
+    knight_move[start_state] = ( ((start_state & ~FILE_A) << 17) | ((start_state & ~FILE_H) << 15) 
                               | ((start_state & ~FILE_AB) << 10) | ((start_state & ~FILE_GH) << 6)
                               | ((start_state & ~FILE_AB) >> 6) | ((start_state & ~FILE_GH) >> 10)
                               | ((start_state & ~FILE_A) >> 15) | ((start_state & ~FILE_H) >> 17))
